@@ -27,9 +27,17 @@ mv *_filtered_and_sorted_for_excel.txt *_vcf2excel_missing_effects.out *_vcf2exc
 
 
 for i in `seq 1 5`; do
-  (cat header.txt; awk -F"\t" -v c=$col_effect -v c2=$col_seg -v effect=$i -v seg=$samples '($c == effect && $c2 == seg)' output/*_filtered_and_sorted_for_excel.txt) > vcf2excel-effect${i}-seg${samples}.txt
-  LINECOUNT=`wc -l vcf2excel-effect${i}-seg${samples}.txt | sed 's/^ *//g' | cut -f1 -d' '`
+  (cat header.txt; awk -F"\t" -v c=$col_effect -v effect=$i '($c == effect)' output/*_filtered_and_sorted_for_excel.txt) > vcf2excel-effect${i}.txt
+  LINECOUNT=`wc -l vcf2excel-effect${i}.txt | sed 's/^ *//g' | cut -f1 -d' '`
   if [[ $LINECOUNT == 1 ]]; then
-    rm -f vcf2excel-effect${i}-seg${samples}.txt
+    rm -f vcf2excel-effect${i}.txt
   fi
 done
+
+#for i in `seq 1 5`; do
+#  (cat header.txt; awk -F"\t" -v c=$col_effect -v c2=$col_seg -v effect=$i -v seg=$samples '($c == effect && $c2 == seg)' output/*_filtered_and_sorted_for_excel.txt) > vcf2excel-effect${i}-seg${samples}.txt
+#  LINECOUNT=`wc -l vcf2excel-effect${i}-seg${samples}.txt | sed 's/^ *//g' | cut -f1 -d' '`
+#  if [[ $LINECOUNT == 1 ]]; then
+#    rm -f vcf2excel-effect${i}-seg${samples}.txt
+#  fi
+#done

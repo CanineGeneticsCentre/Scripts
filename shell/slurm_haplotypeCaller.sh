@@ -22,10 +22,11 @@ CFG="/rds/project/rds-Qr3fy2NTCy0/Genomes/${REF}.config"
 source $CFG;
 
 WGS_DIR="/rds/project/rds-9sJA7YGzZRc/Samples/${SAMPLE}";
-BAM_FILE="${WGS_DIR}/${SAMPLE}-${REF}.bam";
+#BAM_FILE="${WGS_DIR}/${SAMPLE}-${REF}.bam";
+CRAM_FILE="${WGS_DIR}/${SAMPLE}-${REF}.cram";
 
-if [ ! -e $BAM_FILE ]; then 
-  echo "ERROR - Unable to find BAM file. Please check and try again - ${BAM_FILE}";
+if [ ! -e $CRAM_FILE ]; then
+  echo "ERROR - Unable to find CRAM file. Please check and try again - ${CRAM_FILE}";
   exit 1;
 fi
 
@@ -35,10 +36,12 @@ START="$((POS-FLANK))"
 STOP="$((POS+FLANK))"
 LOCATION="${CHR}:${START}-${STOP}"
 
+[[ -z "${ACCOUNT}" ]] && slurmAccount='MELLERSH-SL3-CPU' || slurmAccount="${ACCOUNT}"
+
 sbatch <<EOT
 #!/bin/bash
 
-#SBATCH -A MELLERSH-SL3-CPU
+#SBATCH -A ${slurmAccount}
 #SBATCH -J HaplotypeCaller
 #SBATCH --nodes=1
 #SBATCH --ntasks=1
@@ -54,7 +57,7 @@ module load rhel8/default-ccl              # REQUIRED - loads the basic environm
 module load $GATK
 module load $TABIX
 
-gatk HaplotypeCaller -R ${FASTA}/${GENOME}.fasta -I ${BAM_FILE} -bamout ${OUTPUT}.bam -O ${OUTPUT}.vcf -L ${LOCATION}
+gatk HaplotypeCaller -R ${FASTA}/${GENOME}.fasta -I ${CRAM_FILE} -bamout ${OUTPUT}.bam -O ${OUTPUT}.vcf -L ${LOCATION}
 
 #bgzip ${OUTPUT}.vcf
 #tabix -p vcf ${OUTPUT}.vcf

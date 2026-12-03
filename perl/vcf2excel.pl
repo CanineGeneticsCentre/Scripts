@@ -7018,7 +7018,7 @@ sub read_disease_status_file
 				exit;
 			}
 
-			if ($status_line_array_size == 2)
+			if ($status_line_array_size >= 2)
 			{
 				$sample_name_from_status_file = $status_line_array[0];
 				$disease_status = lc $status_line_array[1];
